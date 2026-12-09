@@ -1,0 +1,10 @@
+      - name: Dump
+        run: |
+          mkdir in out
+          for z in *.zip; do unzip -o "$z" -d in; done
+          cp -n global-metadata.dat in/ || true
+          LIB=$(find in -name libil2cpp.so | head -1)
+          META=$(find in -name global-metadata.dat | head -1)
+          echo "LIB=$LIB META=$META"
+          sed -i 's/"RequireAnyKey": true/"RequireAnyKey": false/' tool/config.json || true
+          dotnet tool/Il2CppDumper.dll "$LIB" "$META" out < /dev/null
